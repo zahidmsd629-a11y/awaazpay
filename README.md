@@ -4,6 +4,12 @@ An independent, offline-first, **100% FREE A-to-Z** Android payment soundbox and
 
 > **Sponsored by:** Zahid Mobile Zone, Mola Khan Sarai — Call / WhatsApp: `0323-9794936`
 
+## Download Installable Android APK (100% Free)
+**[⬇️ Download AwaazPay-v1.0.0-Free.apk (11 MB)](https://github.com/zahidmsd629-a11y/awaazpay/raw/main/releases/AwaazPay-v1.0.0-Free.apk)**
+
+- Android 7.0+ (API 24–35)
+- Signed installable APK (`com.awaazpay.soundbox`)
+
 ## 100% Free A-to-Z (No Paid Mode, No Monthly Limits)
 - **Unlimited Voice Alerts** (Urdu, Roman Urdu, English) with offline synthesized dual-tone soundbox chime & Volume Boost
 - **18+ Pakistani Wallets & Banks**: JazzCash, JazzCash Business / QR, Easypaisa, SadaPay, NayaPay, UPaisa, DigiKhata / PayVay, Meezan Bank, HBL, UBL, MCB, Allied Bank (ABL), Askari Bank, Bank Al Habib, Faysal Bank, Soneri Bank, Dubai Islamic Bank, Raast / Bank QR
