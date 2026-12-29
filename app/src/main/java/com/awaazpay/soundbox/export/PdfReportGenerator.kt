@@ -199,11 +199,17 @@ object PdfReportGenerator {
         page: Int,
         paint: Paint
     ) {
+        val sp = runCatching { com.awaazpay.soundbox.AwaazPayApp.get().remoteConfigStore.config.value.sponsor }.getOrNull()
+        val credit = if (sp != null && sp.enabled) {
+            "100% Free App by ${sp.shopName}, ${sp.location} • ${sp.phoneDisplay}"
+        } else {
+            "100% Free AwaazPay Soundbox"
+        }
         paint.color = Color.parseColor("#64748B")
         paint.textSize = 8f
         paint.isFakeBoldText = false
         canvas.drawText(
-            "100% Free App by Zahid Mobile Zone, Mola Khan Sarai • 0323-9794936  |  Verify settlement in official bank app.",
+            "$credit  |  Verify settlement in official bank app.",
             32f,
             height - 20f,
             paint

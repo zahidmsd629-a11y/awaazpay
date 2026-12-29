@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwaazPay Admin Panel — Zahid Mobile Zone</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --background:#F5F8F6; --card:#FFFFFF; --border:#DDE6E0; --foreground:#13221C; --muted-foreground:#5A6D64; --code-foreground:#074D37; }
+    @media (prefers-color-scheme: dark) {
+      :root { --background:#0D1512; --card:#14201B; --border:#24352E; --foreground:#EDF4F0; --muted-foreground:#9FB2A9; --code-foreground:#7FE0B8; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-lg" style="background: linear-gradient(135deg, #0B6E4F, #074D37);">
+          AP
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold truncate">AwaazPay Admin Panel</h1>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background: rgba(11,110,79,0.14); color: #0B6E4F;">100% FREE A-to-Z</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">Zahid Mobile Zone • Mola Khan Sarai • 0323-9794936 — Live Remote Config Manager</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadGitHub" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold hover:opacity-85 transition">Load Live Config</button>
+        <button id="btnReset" class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)] hover:opacity-85 transition">Reset Defaults</button>
+        <button id="btnDownloadTop" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white transition" style="background:#0B6E4F;">Download JSON</button>
+      </div>
+    </header>
+
+    <!-- Status Bar -->
+    <div id="statusBar" class="hidden rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-xs font-medium"></div>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Sponsor Ads</p>
+        <p id="kpiAds" class="text-base font-bold mt-1">ON (6 placements)</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Broadcast Notice</p>
+        <p id="kpiNotice" class="text-base font-bold mt-1">ACTIVE (promo)</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">Latest App Build</p>
+        <p id="kpiVersion" class="text-base font-bold mt-1">v1.1.0 (code 2)</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5">
+        <p class="text-xs text-[var(--muted-foreground)]">In-App Admin PIN</p>
+        <p class="text-base font-bold mt-1 font-mono">0323</p>
+      </div>
+    </section>
+
+    <!-- Main Split Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Controls -->
+      <div class="lg:col-span-7 space-y-4 min-w-0">
+        <!-- Tabs -->
+        <div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1">
+          <button data-tab="sponsor" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] transition">Sponsor Ads</button>
+          <button data-tab="notice" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] transition">Broadcast Notice</button>
+          <button data-tab="updates" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] transition">Free Badge & Updates</button>
+          <button data-tab="publish" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] transition">JSON & Publish</button>
+        </div>
+
+        <!-- Tab: Sponsor Ads -->
+        <div id="tab-sponsor" class="tab-panel bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-bold">Sponsor Advertising Card</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Updates Call, WhatsApp, and Shop Info across every screen + PDF footer.</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="spEnabled" type="checkbox" class="w-4 h-4 accent-[#0B6E4F]" />
+              Ads ON
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Shop / Business Name</span>
+              <input id="spShopName" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+            </label>
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Location / Market</span>
+              <input id="spLocation" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+            </label>
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Phone (Display)</span>
+              <input id="spPhoneDisplay" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+            </label>
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">WhatsApp (923XXXXXXXXX)</span>
+              <input id="spWhatsapp" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-mono" />
+            </label>
+          </div>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Ad Tagline / Services</span>
+            <input id="spTagline" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Badge Headline</span>
+            <input id="spHeadline" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+
+          <div class="pt-2 border-t border-[var(--border)]">
+            <p class="text-xs font-semibold text-[var(--muted-foreground)] mb-2.5">Ad Placements in App</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plHome" type="checkbox" class="accent-[#0B6E4F]" /> Home Screen</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plHisaab" type="checkbox" class="accent-[#0B6E4F]" /> Hisaab Ledger</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plLink" type="checkbox" class="accent-[#0B6E4F]" /> Counter Link</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plWallets" type="checkbox" class="accent-[#0B6E4F]" /> Wallets List</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plSettings" type="checkbox" class="accent-[#0B6E4F]" /> Settings</label>
+              <label class="flex items-center gap-2 p-2 rounded-lg border border-[var(--border)]"><input id="plReceipt" type="checkbox" class="accent-[#0B6E4F]" /> Receipt Sheet</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Broadcast Notice -->
+        <div id="tab-notice" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-bold">Live Broadcast / Promo Banner</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Push Eid offers, new mobile stock, or notices to every user's Home Screen.</p>
+            </div>
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+              <input id="anEnabled" type="checkbox" class="w-4 h-4 accent-[#0B6E4F]" />
+              Show Banner
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Banner Style</span>
+              <select id="anType" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm">
+                <option value="promo">Promo / Offer (Gold)</option>
+                <option value="info">Information (Emerald)</option>
+                <option value="urgent">Urgent Notice (Red)</option>
+              </select>
+            </label>
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Button Action</span>
+              <select id="anCtaAction" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm">
+                <option value="whatsapp">Open WhatsApp</option>
+                <option value="call">Open Dialer (Call)</option>
+                <option value="none">No Button</option>
+              </select>
+            </label>
+          </div>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Headline Title</span>
+            <input id="anTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Message</span>
+            <textarea id="anMessage" rows="3" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm"></textarea>
+          </label>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Button Label</span>
+            <input id="anCtaLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+        </div>
+
+        <!-- Tab: Free Badge & Updates -->
+        <div id="tab-updates" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="pb-2 border-b border-[var(--border)]">
+            <h2 class="text-sm font-bold">100% Free Banner & APK Update Notice</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Notify users when you release a newer APK on GitHub.</p>
+          </div>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Free Badge Title</span>
+            <input id="fbTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Free Badge Subtitle</span>
+            <input id="fbSubtitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm" />
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Latest Version Code</span>
+              <input id="upCode" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-mono" />
+            </label>
+            <label class="block text-xs space-y-1">
+              <span class="font-semibold text-[var(--muted-foreground)]">Latest Version Name</span>
+              <input id="upName" type="text" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-mono" />
+            </label>
+          </div>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">APK Download URL</span>
+            <input id="upUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-mono" />
+          </label>
+          <label class="block text-xs space-y-1">
+            <span class="font-semibold text-[var(--muted-foreground)]">Release Notes</span>
+            <textarea id="upNotes" rows="2" class="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm"></textarea>
+          </label>
+        </div>
+
+        <!-- Tab: JSON & Publish -->
+        <div id="tab-publish" class="tab-panel hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div>
+              <h2 class="text-sm font-bold">Publish to GitHub Live Config</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Target: <span class="font-mono">zahidmsd629-a11y/awaazpay/config/app-config.json</span></p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btnCopyJson" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold">Copy JSON</button>
+              <button id="btnDownloadJson" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background:#0B6E4F;">Download</button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2.5">
+            <p class="text-xs font-bold">One-Click Push via GitHub Token (Optional)</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Enter your GitHub Personal Access Token (repo contents write scope) to push directly. It stays in your browser only.</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="ghToken" type="password" placeholder="ghp_... (never hardcoded or shared)" class="flex-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs font-mono" />
+              <button id="btnPushGitHub" class="px-4 py-2 rounded-xl text-xs font-bold text-white shrink-0" style="background:#0B6E4F;">Push Live to GitHub</button>
+            </div>
+          </div>
+
+          <pre id="jsonOutput" class="rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--code-foreground)] p-3.5 text-xs font-mono overflow-x-auto max-h-96"></pre>
+        </div>
+      </div>
+
+      <!-- Right: Live Mobile Preview -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">Live Phone Preview</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Updates instantly</span>
+          </div>
+
+          <!-- Simulated Phone Screen -->
+          <div class="rounded-3xl border-4 border-[var(--border)] overflow-hidden" style="background:#F5F8F6; color:#13221C;">
+            <!-- Hero -->
+            <div class="p-4 text-white" style="background: linear-gradient(135deg, #0B6E4F, #074D37);">
+              <div class="flex items-center justify-between text-xs opacity-90">
+                <span class="font-semibold">AwaazPay Soundbox</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-bold" style="background: rgba(255,255,255,0.2); color:#F4C430;">LIVE</span>
+              </div>
+              <p class="text-xs opacity-80 mt-3">Today's Received</p>
+              <p class="text-2xl font-extrabold tracking-tight">Rs. 24,500</p>
+            </div>
+
+            <div class="p-3.5 space-y-3">
+              <!-- Free Badge Preview -->
+              <div class="rounded-xl p-2.5 flex items-center gap-2.5" style="background:#E6F4EE; border:1px solid rgba(11,110,79,0.25);">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style="background:#0B6E4F;">∞</div>
+                <div class="min-w-0">
+                  <p id="pvFreeTitle" class="text-xs font-extrabold truncate" style="color:#074D37;"></p>
+                  <p id="pvFreeSub" class="text-xs truncate" style="color:#5A6D64;"></p>
+                </div>
+              </div>
+
+              <!-- Broadcast Notice Preview -->
+              <div id="pvNoticeWrap" class="rounded-xl p-3 space-y-1.5" style="background:#FFF8E1; border:1px solid rgba(212,160,23,0.6);">
+                <p id="pvNoticeTitle" class="text-xs font-extrabold" style="color:#5D4300;"></p>
+                <p id="pvNoticeMsg" class="text-xs leading-snug" style="color:#6B520F;"></p>
+                <div id="pvNoticeCtaWrap" class="pt-1">
+                  <span id="pvNoticeCta" class="inline-block px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#0B6E4F;"></span>
+                </div>
+              </div>
+
+              <!-- Sponsor Card Preview -->
+              <div id="pvSponsorWrap" class="rounded-2xl p-3.5 space-y-2" style="background:linear-gradient(135deg,#FFFCF2,#F3FBF7); border:1.5px solid rgba(212,160,23,0.75);">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold shrink-0" style="background:linear-gradient(135deg,#0B6E4F,#074D37); color:#F4C430;">ZM</div>
+                  <div class="min-w-0 flex-1">
+                    <span id="pvSpHeadline" class="inline-block px-1.5 py-0.5 rounded text-xs font-bold uppercase" style="background:#FFF8E1; color:#8A6500;"></span>
+                    <p id="pvSpName" class="text-sm font-extrabold truncate" style="color:#074D37;"></p>
+                    <p id="pvSpMeta" class="text-xs font-semibold truncate" style="color:#13221C;"></p>
+                  </div>
+                </div>
+                <p id="pvSpTagline" class="text-xs" style="color:#5A6D64;"></p>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div class="text-center py-1.5 rounded-xl text-xs font-bold text-white" style="background:#0B6E4F;">Call Now</div>
+                  <div class="text-center py-1.5 rounded-xl text-xs font-bold" style="border:1.5px solid #16A34A; color:#15803D;">WhatsApp</div>
+                </div>
+              </div>
+              <div id="pvSponsorHidden" class="hidden rounded-xl p-3 text-center text-xs" style="background:#EDF3EF; color:#5A6D64;">
+                Sponsor ads are currently turned OFF.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script>
+    const REPO = 'zahidmsd629-a11y/awaazpay';
+    const CONFIG_PATH = 'config/app-config.json';
+    const RAW_URL = `https://raw.githubusercontent.com/${REPO}/main/${CONFIG_PATH}`;
+
+    const DEFAULTS = {
+      schemaVersion: 1,
+      updatedAt: new Date().toISOString(),
+      sponsor: {
+        enabled: true,
+        shopName: 'Zahid Mobile Zone',
+        location: 'Mola Khan Sarai',
+        phoneDisplay: '0323-9794936',
+        phoneRaw: '03239794936',
+        whatsappE164: '923239794936',
+        tagline: 'New & Used Mobiles • Accessories • Easyload • Repairs',
+        headline: 'Sponsored by',
+        showOnHome: true,
+        showOnHisaab: true,
+        showOnLink: true,
+        showOnWallets: true,
+        showOnSettings: true,
+        showOnReceipt: true
+      },
+      announcement: {
+        enabled: true,
+        type: 'promo',
+        title: 'Special Offer at Zahid Mobile Zone!',
+        message: 'AwaazPay 100% FREE A-to-Z hai! Naye aur purane mobiles, accessories aur repair ke liye Mola Khan Sarai tashreef layein ya Call/WhatsApp karein.',
+        ctaLabel: 'WhatsApp Now',
+        ctaAction: 'whatsapp'
+      },
+      freeBadge: {
+        title: '100% FREE A-to-Z • Unlimited Voice Alerts',
+        subtitle: 'No paid plan • PDF, QR Link, Shop Name & Widget sab FREE!'
+      },
+      update: {
+        latestVersionCode: 2,
+        latestVersionName: '1.1.0',
+        apkDownloadUrl: 'https://github.com/zahidmsd629-a11y/awaazpay/raw/main/releases/AwaazPay-v1.1.0-Free.apk',
+        releaseNotes: 'Added PIN-protected Admin Panel, live Broadcast Notice banner, and remote ad/config sync from GitHub.',
+        forceUpdate: false
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showStatus(msg, ok = true) {
+      const bar = $('statusBar');
+      bar.textContent = msg;
+      bar.classList.remove('hidden');
+      bar.style.borderColor = ok ? '#0B6E4F' : '#C62828';
+      bar.style.color = ok ? '#0B6E4F' : '#C62828';
+    }
+
+    function fillForm(cfg) {
+      $('spEnabled').checked = !!cfg.sponsor.enabled;
+      $('spShopName').value = cfg.sponsor.shopName || '';
+      $('spLocation').value = cfg.sponsor.location || '';
+      $('spPhoneDisplay').value = cfg.sponsor.phoneDisplay || '';
+      $('spWhatsapp').value = cfg.sponsor.whatsappE164 || '';
+      $('spTagline').value = cfg.sponsor.tagline || '';
+      $('spHeadline').value = cfg.sponsor.headline || '';
+      $('plHome').checked = !!cfg.sponsor.showOnHome;
+      $('plHisaab').checked = !!cfg.sponsor.showOnHisaab;
+      $('plLink').checked = !!cfg.sponsor.showOnLink;
+      $('plWallets').checked = !!cfg.sponsor.showOnWallets;
+      $('plSettings').checked = !!cfg.sponsor.showOnSettings;
+      $('plReceipt').checked = !!cfg.sponsor.showOnReceipt;
+
+      $('anEnabled').checked = !!cfg.announcement.enabled;
+      $('anType').value = cfg.announcement.type || 'promo';
+      $('anCtaAction').value = cfg.announcement.ctaAction || 'whatsapp';
+      $('anTitle').value = cfg.announcement.title || '';
+      $('anMessage').value = cfg.announcement.message || '';
+      $('anCtaLabel').value = cfg.announcement.ctaLabel || '';
+
+      $('fbTitle').value = cfg.freeBadge.title || '';
+      $('fbSubtitle').value = cfg.freeBadge.subtitle || '';
+      $('upCode').value = cfg.update.latestVersionCode ?? 2;
+      $('upName').value = cfg.update.latestVersionName || '1.1.0';
+      $('upUrl').value = cfg.update.apkDownloadUrl || '';
+      $('upNotes').value = cfg.update.releaseNotes || '';
+      renderPreview();
+    }
+
+    function readConfig() {
+      const phoneDisp = $('spPhoneDisplay').value.trim();
+      const phoneRaw = phoneDisp.replace(/[^0-9]/g, '');
+      return {
+        schemaVersion: 1,
+        updatedAt: new Date().toISOString(),
+        sponsor: {
+          enabled: $('spEnabled').checked,
+          shopName: $('spShopName').value.trim(),
+          location: $('spLocation').value.trim(),
+          phoneDisplay: phoneDisp,
+          phoneRaw,
+          whatsappE164: $('spWhatsapp').value.replace(/[^0-9]/g, ''),
+          tagline: $('spTagline').value.trim(),
+          headline: $('spHeadline').value.trim(),
+          showOnHome: $('plHome').checked,
+          showOnHisaab: $('plHisaab').checked,
+          showOnLink: $('plLink').checked,
+          showOnWallets: $('plWallets').checked,
+          showOnSettings: $('plSettings').checked,
+          showOnReceipt: $('plReceipt').checked
+        },
+        announcement: {
+          enabled: $('anEnabled').checked,
+          type: $('anType').value,
+          title: $('anTitle').value.trim(),
+          message: $('anMessage').value.trim(),
+          ctaLabel: $('anCtaLabel').value.trim(),
+          ctaAction: $('anCtaAction').value
+        },
+        freeBadge: {
+          title: $('fbTitle').value.trim(),
+          subtitle: $('fbSubtitle').value.trim()
+        },
+        update: {
+          latestVersionCode: parseInt($('upCode').value, 10) || 1,
+          latestVersionName: $('upName').value.trim() || '1.1.0',
+          apkDownloadUrl: $('upUrl').value.trim(),
+          releaseNotes: $('upNotes').value.trim(),
+          forceUpdate: false
+        }
+      };
+    }
+
+    function renderPreview() {
+      const cfg = readConfig();
+      const placements = [
+        cfg.sponsor.showOnHome, cfg.sponsor.showOnHisaab, cfg.sponsor.showOnLink,
+        cfg.sponsor.showOnWallets, cfg.sponsor.showOnSettings, cfg.sponsor.showOnReceipt
+      ].filter(Boolean).length;
+
+      $('kpiAds').textContent = cfg.sponsor.enabled ? `ON (${placements} placements)` : 'OFF';
+      $('kpiNotice').textContent = cfg.announcement.enabled ? `ACTIVE (${cfg.announcement.type})` : 'HIDDEN';
+      $('kpiVersion').textContent = `v${cfg.update.latestVersionName} (code ${cfg.update.latestVersionCode})`;
+
+      $('pvFreeTitle').textContent = cfg.freeBadge.title || '100% FREE A-to-Z';
+      $('pvFreeSub').textContent = cfg.freeBadge.subtitle || '';
+
+      const nWrap = $('pvNoticeWrap');
+      if (cfg.announcement.enabled) {
+        nWrap.classList.remove('hidden');
+        if (cfg.announcement.type === 'urgent') {
+          nWrap.style.background = '#FDECEC';
+          nWrap.style.borderColor = '#C62828';
+          $('pvNoticeTitle').style.color = '#8E0000';
+          $('pvNoticeMsg').style.color = '#B71C1C';
+        } else if (cfg.announcement.type === 'info') {
+          nWrap.style.background = '#E6F4EE';
+          nWrap.style.borderColor = '#0B6E4F';
+          $('pvNoticeTitle').style.color = '#074D37';
+          $('pvNoticeMsg').style.color = '#0B6E4F';
+        } else {
+          nWrap.style.background = '#FFF8E1';
+          nWrap.style.borderColor = 'rgba(212,160,23,0.6)';
+          $('pvNoticeTitle').style.color = '#5D4300';
+          $('pvNoticeMsg').style.color = '#6B520F';
+        }
+        $('pvNoticeTitle').textContent = cfg.announcement.title;
+        $('pvNoticeMsg').textContent = cfg.announcement.message;
+        const showCta = cfg.announcement.ctaAction !== 'none' && cfg.announcement.ctaLabel;
+        $('pvNoticeCtaWrap').classList.toggle('hidden', !showCta);
+        $('pvNoticeCta').textContent = cfg.announcement.ctaLabel;
+      } else {
+        nWrap.classList.add('hidden');
+      }
+
+      $('pvSponsorWrap').classList.toggle('hidden', !cfg.sponsor.enabled);
+      $('pvSponsorHidden').classList.toggle('hidden', cfg.sponsor.enabled);
+      $('pvSpHeadline').textContent = cfg.sponsor.headline || 'Sponsored by';
+      $('pvSpName').textContent = cfg.sponsor.shopName || 'Shop Name';
+      $('pvSpMeta').textContent = `${cfg.sponsor.location} • ${cfg.sponsor.phoneDisplay}`;
+      $('pvSpTagline').textContent = cfg.sponsor.tagline;
+
+      $('jsonOutput').textContent = JSON.stringify(cfg, null, 2);
+    }
+
+    function setActiveTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === name;
+        b.style.background = active ? '#0B6E4F' : 'var(--card)';
+        b.style.color = active ? '#FFFFFF' : 'var(--foreground)';
+        b.style.borderColor = active ? '#0B6E4F' : 'var(--border)';
+      });
+      $(`tab-${name}`).classList.remove('hidden');
+    }
+
+    function downloadJson() {
+      const json = JSON.stringify(readConfig(), null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'app-config.json';
+      a.click();
+      showStatus('Downloaded app-config.json — upload it to config/app-config.json on GitHub.');
+    }
+
+    async function loadFromGitHub() {
+      try {
+        showStatus('Loading live config from GitHub...');
+        const res = await fetch(`${RAW_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        fillForm(data);
+        showStatus('Loaded live config/app-config.json from GitHub ✓');
+      } catch (e) {
+        showStatus(`Could not fetch remote config (${e.message}). Using local defaults.`, false);
+      }
+    }
+
+    async function pushToGitHub() {
+      const token = $('ghToken').value.trim();
+      if (!token) {
+        showStatus('Enter a GitHub Personal Access Token first, or use Download JSON.', false);
+        return;
+      }
+      try {
+        showStatus('Pushing config/app-config.json to GitHub...');
+        const apiUrl = `https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`;
+        const headers = {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+        let sha = undefined;
+        const getRes = await fetch(apiUrl, { headers });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          sha = meta.sha;
+        }
+        const jsonStr = JSON.stringify(readConfig(), null, 2) + '\n';
+        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'Update AwaazPay live config via Admin Panel',
+            content: contentB64,
+            sha
+          })
+        });
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+        showStatus('Published live to GitHub! Every AwaazPay phone will sync automatically ✓');
+      } catch (e) {
+        showStatus(`GitHub publish failed: ${e.message}`, false);
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      el.addEventListener('input', renderPreview);
+      el.addEventListener('change', renderPreview);
+    });
+    $('btnReset').addEventListener('click', () => {
+      fillForm(DEFAULTS);
+      showStatus('Reset to Zahid Mobile Zone defaults.');
+    });
+    $('btnLoadGitHub').addEventListener('click', loadFromGitHub);
+    $('btnDownloadTop').addEventListener('click', downloadJson);
+    $('btnDownloadJson').addEventListener('click', downloadJson);
+    $('btnCopyJson').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('jsonOutput').textContent);
+        showStatus('Copied JSON to clipboard ✓');
+      } catch {
+        showStatus('Select the JSON box and copy manually.', false);
+      }
+    });
+    $('btnPushGitHub').addEventListener('click', pushToGitHub);
+
+    setActiveTab('sponsor');
+    fillForm(DEFAULTS);
+  </script>
+</body>
+</html>

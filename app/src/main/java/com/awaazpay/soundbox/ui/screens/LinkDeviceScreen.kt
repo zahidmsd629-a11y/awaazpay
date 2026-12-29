@@ -274,7 +274,9 @@ fun LinkDeviceScreen(
         }
 
         item {
-            SponsorAdCard(headline = "Counter Link Free • Sponsored by")
+            if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnLink) {
+                SponsorAdCard(headline = "Counter Link Free • Sponsored by")
+            }
         }
 
         item { Spacer(Modifier.height(16.dp)) }

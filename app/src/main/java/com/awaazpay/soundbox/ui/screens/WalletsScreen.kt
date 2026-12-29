@@ -102,7 +102,9 @@ fun WalletsScreen(
                 }
             }
             item {
-                SponsorCompactStrip()
+                if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnWallets) {
+                    SponsorCompactStrip()
+                }
             }
         }
     }

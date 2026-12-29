@@ -4,6 +4,7 @@ import android.app.Application
 import com.awaazpay.soundbox.audio.VoiceAnnouncer
 import com.awaazpay.soundbox.data.AppDatabase
 import com.awaazpay.soundbox.data.PaymentRepository
+import com.awaazpay.soundbox.data.RemoteConfigStore
 import com.awaazpay.soundbox.data.SettingsStore
 import com.awaazpay.soundbox.link.CounterLinkManager
 import com.awaazpay.soundbox.service.PaymentGuardService
@@ -17,6 +18,8 @@ class AwaazPayApp : Application() {
         private set
     lateinit var settingsStore: SettingsStore
         private set
+    lateinit var remoteConfigStore: RemoteConfigStore
+        private set
     lateinit var voiceAnnouncer: VoiceAnnouncer
         private set
     lateinit var counterLinkManager: CounterLinkManager
@@ -28,6 +31,7 @@ class AwaazPayApp : Application() {
         database = AppDatabase.get(this)
         repository = PaymentRepository(database.paymentDao())
         settingsStore = SettingsStore(this)
+        remoteConfigStore = RemoteConfigStore(this)
         voiceAnnouncer = VoiceAnnouncer(this)
         counterLinkManager = CounterLinkManager(this, repository, settingsStore, voiceAnnouncer)
 
@@ -36,6 +40,7 @@ class AwaazPayApp : Application() {
             PaymentGuardService.startIfPermitted(this)
         }
         counterLinkManager.syncWithSettings(currentSettings)
+        remoteConfigStore.refreshFromRemoteAsync()
         TodaySummaryWidget.requestRefresh(this)
     }
 

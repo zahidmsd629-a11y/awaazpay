@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-29T12:00:00Z",
+  "sponsor": {
+    "enabled": true,
+    "shopName": "Zahid Mobile Zone",
+    "location": "Mola Khan Sarai",
+    "phoneDisplay": "0323-9794936",
+    "phoneRaw": "03239794936",
+    "whatsappE164": "923239794936",
+    "tagline": "New & Used Mobiles • Accessories • Easyload • Repairs",
+    "headline": "Sponsored by",
+    "showOnHome": true,
+    "showOnHisaab": true,
+    "showOnLink": true,
+    "showOnWallets": true,
+    "showOnSettings": true,
+    "showOnReceipt": true
+  },
+  "announcement": {
+    "enabled": true,
+    "type": "promo",
+    "title": "Special Offer at Zahid Mobile Zone!",
+    "message": "AwaazPay 100% FREE A-to-Z hai! Naye aur purane mobiles, accessories aur repair ke liye Mola Khan Sarai tashreef layein ya Call/WhatsApp karein.",
+    "ctaLabel": "WhatsApp Now",
+    "ctaAction": "whatsapp"
+  },
+  "freeBadge": {
+    "title": "100% FREE A-to-Z • Unlimited Voice Alerts",
+    "subtitle": "No paid plan • PDF, QR Link, Shop Name & Widget sab FREE!"
+  },
+  "update": {
+    "latestVersionCode": 2,
+    "latestVersionName": "1.1.0",
+    "apkDownloadUrl": "https://github.com/zahidmsd629-a11y/awaazpay/raw/main/releases/AwaazPay-v1.1.0-Free.apk",
+    "releaseNotes": "Added PIN-protected Admin Panel, live Broadcast Notice banner, and remote ad/config sync from GitHub.",
+    "forceUpdate": false
+  }
+}

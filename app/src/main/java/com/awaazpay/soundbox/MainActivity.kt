@@ -11,9 +11,9 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.ReceiptLong
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -24,19 +24,21 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.awaazpay.soundbox.data.PaymentTransaction
 import com.awaazpay.soundbox.data.TxDirection
+import com.awaazpay.soundbox.ui.components.LocalRemoteConfig
 import com.awaazpay.soundbox.ui.components.TransactionDetailSheet
+import com.awaazpay.soundbox.ui.screens.AdminPanelScreen
 import com.awaazpay.soundbox.ui.screens.HisaabScreen
 import com.awaazpay.soundbox.ui.screens.HomeScreen
 import com.awaazpay.soundbox.ui.screens.LinkDeviceScreen
@@ -54,7 +56,7 @@ import com.awaazpay.soundbox.util.PermissionUtils
 
 private enum class NavTab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Rounded.Home),
-    HISAAB("Hisaab", Icons.Rounded.ReceiptLong),
+    HISAAB("Hisaab", Icons.AutoMirrored.Rounded.ReceiptLong),
     LINK("Link", Icons.Rounded.Link),
     SETTINGS("Settings", Icons.Rounded.Settings)
 }
@@ -82,6 +84,9 @@ class MainActivity : ComponentActivity() {
 private fun AwaazPayRoot(vm: MainViewModel) {
     val context = LocalContext.current
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val remoteConfig by vm.remoteConfig.collectAsStateWithLifecycle()
+    val remoteSyncStatus by vm.remoteSyncStatus.collectAsStateWithLifecycle()
+    val isRemoteSyncing by vm.isRemoteSyncing.collectAsStateWithLifecycle()
     val allTransactions by vm.allTransactions.collectAsStateWithLifecycle()
     val todayTransactions by vm.todayTransactions.collectAsStateWithLifecycle()
     val todaySummary by vm.todaySummary.collectAsStateWithLifecycle()
@@ -94,6 +99,7 @@ private fun AwaazPayRoot(vm: MainViewModel) {
 
     var currentTab by remember { mutableStateOf(NavTab.HOME) }
     var showWallets by remember { mutableStateOf(false) }
+    var showAdmin by remember { mutableStateOf(false) }
     var showManualSheet by remember { mutableStateOf(false) }
     var showSimulateSheet by remember { mutableStateOf(false) }
     var selectedTx by remember { mutableStateOf<PaymentTransaction?>(null) }
@@ -117,119 +123,141 @@ private fun AwaazPayRoot(vm: MainViewModel) {
         }
     }
 
-    if (showWallets) {
-        WalletsScreen(
-            enabledIds = settings.enabledWalletIds,
-            onToggleWallet = vm::toggleWallet,
-            onSetAll = vm::setAllWallets,
-            onBack = { showWallets = false }
-        )
-        return
-    }
+    CompositionLocalProvider(LocalRemoteConfig provides remoteConfig) {
+        if (showWallets) {
+            WalletsScreen(
+                enabledIds = settings.enabledWalletIds,
+                onToggleWallet = vm::toggleWallet,
+                onSetAll = vm::setAllWallets,
+                onBack = { showWallets = false }
+            )
+            return@CompositionLocalProvider
+        }
 
-    Scaffold(
-        containerColor = SurfaceBg,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            NavigationBar(containerColor = CardWhite) {
-                NavTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = currentTab == tab,
-                        onClick = { currentTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = EmeraldPrimary,
-                            selectedTextColor = EmeraldPrimary,
-                            indicatorColor = EmeraldSoft
+        if (showAdmin) {
+            AdminPanelScreen(
+                config = remoteConfig,
+                syncStatus = remoteSyncStatus,
+                isSyncing = isRemoteSyncing,
+                totalTxCount = allTransactions.size,
+                todayTxCount = todayTransactions.size,
+                activeWalletsCount = settings.enabledWalletIds.size,
+                adminPin = vm.getAdminPin(),
+                onSaveConfig = vm::saveRemoteConfigOverride,
+                onSyncRemote = vm::syncRemoteConfigFromGitHub,
+                onResetDefaults = vm::resetRemoteConfigDefaults,
+                onChangePin = vm::saveAdminPin,
+                onExportConfigJson = vm::exportRemoteConfigJson,
+                onBack = { showAdmin = false }
+            )
+            return@CompositionLocalProvider
+        }
+
+        Scaffold(
+            containerColor = SurfaceBg,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                NavigationBar(containerColor = CardWhite) {
+                    NavTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = currentTab == tab,
+                            onClick = { currentTab = tab },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = EmeraldPrimary,
+                                selectedTextColor = EmeraldPrimary,
+                                indicatorColor = EmeraldSoft
+                            )
                         )
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Box(modifier = Modifier.padding(innerPadding)) {
+                when (currentTab) {
+                    NavTab.HOME -> HomeScreen(
+                        settings = settings,
+                        summary = todaySummary,
+                        breakdown = todayBreakdown,
+                        recentTransactions = todayTransactions.ifEmpty { allTransactions },
+                        permissions = permissions,
+                        isSpeaking = isSpeaking,
+                        onToggleSoundbox = vm::toggleSoundbox,
+                        onOpenNotificationAccess = { PermissionUtils.openNotificationListenerSettings(context) },
+                        onRequestBatteryExemption = { PermissionUtils.requestIgnoreBatteryOptimization(context) },
+                        onOpenSimulate = { showSimulateSheet = true },
+                        onOpenManualEntry = { showManualSheet = true },
+                        onTestVoice = vm::speakSample,
+                        onExportPdf = { vm.exportPdf("Today", todayTransactions.ifEmpty { allTransactions }) },
+                        onViewAllHistory = { currentTab = NavTab.HISAAB },
+                        onOpenWallets = { showWallets = true },
+                        onSelectTransaction = { selectedTx = it }
+                    )
+
+                    NavTab.HISAAB -> HisaabScreen(
+                        allTransactions = allTransactions,
+                        onOpenManualEntry = { showManualSheet = true },
+                        onExportPdf = vm::exportPdf,
+                        onSelectTransaction = { selectedTx = it }
+                    )
+
+                    NavTab.LINK -> LinkDeviceScreen(
+                        settings = settings,
+                        status = linkStatus,
+                        pairingPayload = vm.getPairingPayload(),
+                        localIp = vm.getLocalIp(),
+                        onSelectRole = vm::setLinkRole,
+                        onRegeneratePin = vm::regenerateLinkPin,
+                        onTestRelay = {
+                            vm.simulatePayment(500.0, "easypaisa", "Counter Test", TxDirection.INCOMING)
+                        }
+                    )
+
+                    NavTab.SETTINGS -> SettingsScreen(
+                        settings = settings,
+                        permissions = permissions,
+                        urduVoiceAvailable = urduAvailable,
+                        onUpdateSettings = vm::updateSettings,
+                        onToggleGuardService = vm::toggleGuardService,
+                        onSetLanguage = vm::setVoiceLanguage,
+                        onTestVoice = vm::speakSample,
+                        onInstallUrduVoice = vm::openInstallUrduVoice,
+                        onOpenWallets = { showWallets = true },
+                        onOpenAdminPanel = { showAdmin = true },
+                        onOpenNotificationAccess = { PermissionUtils.openNotificationListenerSettings(context) },
+                        onRequestBatteryExemption = { PermissionUtils.requestIgnoreBatteryOptimization(context) },
+                        onExportPdf = { vm.exportPdf("All Time", allTransactions) },
+                        onClearSimulated = vm::clearSimulated
                     )
                 }
             }
         }
-    ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
-            when (currentTab) {
-                NavTab.HOME -> HomeScreen(
-                    settings = settings,
-                    summary = todaySummary,
-                    breakdown = todayBreakdown,
-                    recentTransactions = todayTransactions.ifEmpty { allTransactions },
-                    permissions = permissions,
-                    isSpeaking = isSpeaking,
-                    onToggleSoundbox = vm::toggleSoundbox,
-                    onOpenNotificationAccess = { PermissionUtils.openNotificationListenerSettings(context) },
-                    onRequestBatteryExemption = { PermissionUtils.requestIgnoreBatteryOptimization(context) },
-                    onOpenSimulate = { showSimulateSheet = true },
-                    onOpenManualEntry = { showManualSheet = true },
-                    onTestVoice = vm::speakSample,
-                    onExportPdf = { vm.exportPdf("Today", todayTransactions.ifEmpty { allTransactions }) },
-                    onViewAllHistory = { currentTab = NavTab.HISAAB },
-                    onOpenWallets = { showWallets = true },
-                    onSelectTransaction = { selectedTx = it }
-                )
 
-                NavTab.HISAAB -> HisaabScreen(
-                    allTransactions = allTransactions,
-                    onOpenManualEntry = { showManualSheet = true },
-                    onExportPdf = vm::exportPdf,
-                    onSelectTransaction = { selectedTx = it }
-                )
-
-                NavTab.LINK -> LinkDeviceScreen(
-                    settings = settings,
-                    status = linkStatus,
-                    pairingPayload = vm.getPairingPayload(),
-                    localIp = vm.getLocalIp(),
-                    onSelectRole = vm::setLinkRole,
-                    onRegeneratePin = vm::regenerateLinkPin,
-                    onTestRelay = {
-                        vm.simulatePayment(500.0, "easypaisa", "Counter Test", TxDirection.INCOMING)
-                    }
-                )
-
-                NavTab.SETTINGS -> SettingsScreen(
-                    settings = settings,
-                    permissions = permissions,
-                    urduVoiceAvailable = urduAvailable,
-                    onUpdateSettings = vm::updateSettings,
-                    onToggleGuardService = vm::toggleGuardService,
-                    onSetLanguage = vm::setVoiceLanguage,
-                    onTestVoice = vm::speakSample,
-                    onInstallUrduVoice = vm::openInstallUrduVoice,
-                    onOpenWallets = { showWallets = true },
-                    onOpenNotificationAccess = { PermissionUtils.openNotificationListenerSettings(context) },
-                    onRequestBatteryExemption = { PermissionUtils.requestIgnoreBatteryOptimization(context) },
-                    onExportPdf = { vm.exportPdf("All Time", allTransactions) },
-                    onClearSimulated = vm::clearSimulated
-                )
-            }
+        if (showManualSheet) {
+            ManualEntrySheet(
+                onDismiss = { showManualSheet = false },
+                onSave = vm::addManualEntry
+            )
         }
-    }
 
-    if (showManualSheet) {
-        ManualEntrySheet(
-            onDismiss = { showManualSheet = false },
-            onSave = vm::addManualEntry
-        )
-    }
+        if (showSimulateSheet) {
+            SimulateSheet(
+                onDismiss = { showSimulateSheet = false },
+                onSimulate = vm::simulatePayment
+            )
+        }
 
-    if (showSimulateSheet) {
-        SimulateSheet(
-            onDismiss = { showSimulateSheet = false },
-            onSimulate = vm::simulatePayment
-        )
-    }
-
-    selectedTx?.let { tx ->
-        TransactionDetailSheet(
-            tx = tx,
-            onDismiss = { selectedTx = null },
-            onReplayVoice = { vm.replayTransaction(tx) },
-            onDelete = {
-                vm.deleteTransaction(tx)
-                selectedTx = null
-            }
-        )
+        selectedTx?.let { tx ->
+            TransactionDetailSheet(
+                tx = tx,
+                onDismiss = { selectedTx = null },
+                onReplayVoice = { vm.replayTransaction(tx) },
+                onDelete = {
+                    vm.deleteTransaction(tx)
+                    selectedTx = null
+                }
+            )
+        }
     }
 }

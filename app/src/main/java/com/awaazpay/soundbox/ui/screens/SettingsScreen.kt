@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Download
@@ -71,6 +72,7 @@ fun SettingsScreen(
     onTestVoice: () -> Unit,
     onInstallUrduVoice: () -> Unit,
     onOpenWallets: () -> Unit,
+    onOpenAdminPanel: () -> Unit,
     onOpenNotificationAccess: () -> Unit,
     onRequestBatteryExemption: () -> Unit,
     onExportPdf: () -> Unit,
@@ -90,7 +92,9 @@ fun SettingsScreen(
         }
 
         item {
-            SponsorAdCard(headline = "Official Sponsor")
+            if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnSettings) {
+                SponsorAdCard(headline = "Official Sponsor")
+            }
         }
 
         // Voice Language & Soundbox Settings
@@ -198,6 +202,31 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Banks & Wallets", fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         Text("${settings.enabledWalletIds.size} providers active for voice alerts", fontSize = 12.sp, color = InkMuted)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = InkMuted)
+                }
+            }
+        }
+
+        // Admin Panel Entry (PIN Protected)
+        item {
+            Surface(
+                color = CardWhite,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.65f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onOpenAdminPanel)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Rounded.AdminPanelSettings, contentDescription = null, tint = Color(0xFF8A6500))
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Admin Panel (Zahid Mobile Zone)", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Manage sponsor ads, promo banner & live GitHub sync", fontSize = 12.sp, color = InkMuted)
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = InkMuted)
                 }

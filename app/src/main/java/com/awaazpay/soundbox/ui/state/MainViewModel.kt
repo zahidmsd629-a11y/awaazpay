@@ -10,6 +10,7 @@ import com.awaazpay.soundbox.data.DailySummary
 import com.awaazpay.soundbox.data.LinkRole
 import com.awaazpay.soundbox.data.PaymentRepository
 import com.awaazpay.soundbox.data.PaymentTransaction
+import com.awaazpay.soundbox.data.RemoteAppConfig
 import com.awaazpay.soundbox.data.TxDirection
 import com.awaazpay.soundbox.data.TxSource
 import com.awaazpay.soundbox.data.VoiceLanguage
@@ -42,10 +43,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as AwaazPayApp
     private val repo = app.repository
     private val settingsStore = app.settingsStore
+    private val remoteConfigStore = app.remoteConfigStore
     private val voice = app.voiceAnnouncer
     private val linker = app.counterLinkManager
 
     val settings: StateFlow<AppSettings> = settingsStore.settings
+    val remoteConfig: StateFlow<RemoteAppConfig> = remoteConfigStore.config
+    val remoteSyncStatus: StateFlow<String> = remoteConfigStore.lastSyncStatus
+    val isRemoteSyncing: StateFlow<Boolean> = remoteConfigStore.isSyncing
     val urduVoiceAvailable: StateFlow<Boolean> = voice.urduVoiceAvailable
     val isSpeaking: StateFlow<Boolean> = voice.isSpeaking
     val linkStatus: StateFlow<LinkStatus> = linker.status
@@ -260,4 +265,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun completeOnboarding() {
         settingsStore.update { it.copy(onboardingCompleted = true) }
     }
+
+    fun getAdminPin(): String = remoteConfigStore.getAdminPin()
+
+    fun saveAdminPin(newPin: String) {
+        remoteConfigStore.setAdminPin(newPin)
+        showToast("Admin PIN updated")
+    }
+
+    fun saveRemoteConfigOverride(cfg: RemoteAppConfig) {
+        remoteConfigStore.saveLocalOverride(cfg)
+        showToast("Saved & applied across app!")
+    }
+
+    fun syncRemoteConfigFromGitHub() {
+        remoteConfigStore.refreshFromRemoteAsync(ignoreLocalOverride = true)
+        showToast("Checking GitHub for live config...")
+    }
+
+    fun resetRemoteConfigDefaults() {
+        remoteConfigStore.resetToDefaults()
+        showToast("Reset to Zahid Mobile Zone defaults")
+    }
+
+    fun exportRemoteConfigJson(): String = remoteConfigStore.exportJsonString()
 }

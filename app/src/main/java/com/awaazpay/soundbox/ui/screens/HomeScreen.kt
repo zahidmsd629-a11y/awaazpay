@@ -49,15 +49,18 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.awaazpay.soundbox.BuildConfig
 import com.awaazpay.soundbox.data.AppSettings
 import com.awaazpay.soundbox.data.DailySummary
 import com.awaazpay.soundbox.data.PaymentTransaction
 import com.awaazpay.soundbox.data.WalletBreakdown
+import com.awaazpay.soundbox.ui.components.AnnouncementBanner
 import com.awaazpay.soundbox.ui.components.FreeForeverBanner
 import com.awaazpay.soundbox.ui.components.SponsorAdCard
 import com.awaazpay.soundbox.ui.components.SponsorCompactStrip
 import com.awaazpay.soundbox.ui.components.StatusDot
 import com.awaazpay.soundbox.ui.components.TransactionRow
+import com.awaazpay.soundbox.ui.components.UpdateAvailableBanner
 import com.awaazpay.soundbox.ui.components.WalletBadge
 import com.awaazpay.soundbox.ui.state.PermissionHealth
 import com.awaazpay.soundbox.ui.theme.CardBorder
@@ -209,11 +212,15 @@ fun HomeScreen(
             }
         }
 
-        // 100% Free A-to-Z Banner + Compact Sponsor Strip
+        // 100% Free A-to-Z Banner + Live Broadcast Notice + Sponsor Strip
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FreeForeverBanner()
-                SponsorCompactStrip()
+                UpdateAvailableBanner(currentVersionCode = BuildConfig.VERSION_CODE)
+                AnnouncementBanner()
+                if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnHome) {
+                    SponsorCompactStrip()
+                }
             }
         }
 
@@ -429,7 +436,9 @@ fun HomeScreen(
         }
 
         item {
-            SponsorAdCard(headline = "Powered & Sponsored by")
+            if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnHome) {
+                SponsorAdCard(headline = "Powered & Sponsored by")
+            }
         }
 
         item { Spacer(Modifier.height(16.dp)) }

@@ -295,8 +295,10 @@ fun HisaabScreen(
         }
 
         item {
-            Spacer(Modifier.height(4.dp))
-            SponsorAdCard(headline = "Free Hisaab Sponsored by")
+            if (com.awaazpay.soundbox.ui.components.LocalRemoteConfig.current.sponsor.showOnHisaab) {
+                Spacer(Modifier.height(4.dp))
+                SponsorAdCard(headline = "Free Hisaab Sponsored by")
+            }
         }
 
         item { Spacer(Modifier.height(16.dp)) }
