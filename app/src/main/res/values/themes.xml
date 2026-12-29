@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.AwaazPay" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/emerald_dark</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowBackground">@color/surface_bg</item>
+    </style>
+</resources>
